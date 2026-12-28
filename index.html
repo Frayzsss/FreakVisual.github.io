@@ -559,7 +559,7 @@ main{position:relative;z-index:5}
       <div class="dl-card">
         <p class="eyebrow">Готово к установке</p>
         <h2 class="dl-title" id="dlTitle">Забирай <span class="outline">Freak Visual</span></h2>
-        <p class="lead">Один клик — и ссылка откроется в новой вкладке. Визуал уже ждёт.</p>
+        <p class="lead">Один клик — и файл сразу начнёт скачиваться. Визуал уже ждёт.</p>
         <a class="dl-btn dl-btn-xl" data-dl href="#" aria-label="Скачать Freak Visual">
           <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></span>
           <span class="dl-text"><strong>Скачать</strong><small>сначала войди в аккаунт</small></span>
@@ -650,8 +650,10 @@ main{position:relative;z-index:5}
 'use strict';
 /* ===== Настройки сайта ===== */
 var FREAK_CONFIG = {
-  /* Ссылка для большой кнопки «Скачать» — открывается в новой вкладке у всех посетителей. */
-  downloadUrl: 'https://wdho.ru/Kjrm'
+  /* Файл для кнопки «Скачать» лежит рядом с index.html — браузер сразу сохраняет его в «Загрузки».
+     Если указать внешний адрес с https://, кнопка откроет его в новой вкладке. */
+  downloadUrl: 'FreakLauncher.rar',
+  downloadName: 'FreakLauncher.rar'
 };
 
 /* ===== Мелкие помощники ===== */
@@ -1133,7 +1135,13 @@ function updateDownloadState(){
     a.setAttribute('aria-label', loggedIn ? 'Скачать Freak Visual' : 'Скачать Freak Visual — понадобится вход в аккаунт');
   });
   var note = $('#dlNote');
-  if(note) note.textContent = loggedIn ? 'Ссылка откроется в новой вкладке — нажми и забирай.' : 'Кнопка доступна после входа или регистрации.';
+  if(note){
+    var u = getDownloadUrl();
+    if(!loggedIn) note.textContent = 'Кнопка доступна после входа или регистрации.';
+    else if(isDirectFileUrl(u)) note.textContent = 'Файл ' + (FREAK_CONFIG.downloadName || 'визуала') + ' скачается сразу после нажатия.';
+    else if(!u) note.textContent = 'Файл ещё не добавлен — нажми, чтобы указать ссылку.';
+    else note.textContent = 'Ссылка откроется в новой вкладке — нажми и забирай.';
+  }
 }
 
 /* Открыть ссылку на скачивание после успешного входа из окна «Скачать» */
@@ -1142,12 +1150,17 @@ function continueDownload(){
   if(!u){ openLinkModal(); return; }
   var a = document.createElement('a');
   a.href = u;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
+  if(isDirectFileUrl(u)){
+    a.setAttribute('download', FREAK_CONFIG.downloadName || 'FreakVisual');
+    a.rel = 'noopener';
+  } else {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
   a.style.display = 'none';
   document.body.appendChild(a);
   try{ a.click(); }catch(e){}
-  window.setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 500);
+  window.setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 1500);
 }
 
 function toggleUserMenu(open){
@@ -1234,20 +1247,33 @@ function getDownloadUrl(){
   var u = (saved && typeof saved.downloadUrl === 'string' && saved.downloadUrl) || FREAK_CONFIG.downloadUrl || '';
   return String(u).trim();
 }
+/* Относительный путь (без http:// и https://) — файл на этом же сайте: скачивается сразу */
+function isDirectFileUrl(u){ return !!u && !/^https?:\/\//i.test(u); }
 function applyDownloadLinks(){
   var u = getDownloadUrl();
+  var direct = isDirectFileUrl(u);
   $$('[data-dl]').forEach(function(a){
     a.classList.toggle('is-ready', !!u);
+    a.classList.toggle('is-file', direct);
     if(u){
       a.setAttribute('href', u);
-      a.setAttribute('target', '_blank');
-      a.setAttribute('rel', 'noopener noreferrer');
+      if(direct){
+        a.setAttribute('download', FREAK_CONFIG.downloadName || 'FreakVisual');
+        a.removeAttribute('target');
+        a.setAttribute('rel', 'noopener');
+      } else {
+        a.removeAttribute('download');
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      }
     } else {
+      a.removeAttribute('download');
       a.setAttribute('href', '#');
       a.removeAttribute('target');
       a.setAttribute('rel', 'noopener');
     }
   });
+  updateDownloadState();
 }
 function openLinkModal(){
   var modal = $('#linkModal');
@@ -1257,7 +1283,8 @@ function openLinkModal(){
   var inp = $('#linkInput');
   if(inp){
     inp.removeAttribute('aria-invalid');
-    inp.value = getDownloadUrl();
+    var cur = getDownloadUrl();
+    inp.value = /^https?:\/\//i.test(cur) ? cur : '';
   }
   modal.hidden = false;
   document.body.classList.add('no-scroll');
@@ -1446,7 +1473,7 @@ function bindDownload(){
       store.del(CFG_KEY);
       applyDownloadLinks();
       closeLinkModal();
-      toast(FREAK_CONFIG.downloadUrl ? 'Ссылка из настроек убрана, осталась ссылка из кода сайта.' : 'Ссылка убрана. Кнопка снова попросит её указать.');
+      toast(FREAK_CONFIG.downloadUrl ? 'Ссылка из настроек убрана — кнопка снова работает по настройкам сайта.' : 'Ссылка убрана. Кнопка снова попросит её указать.');
     });
   }
 
