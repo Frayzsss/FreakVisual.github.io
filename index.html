@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ru" class="theme-blood">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Freak Visual — визуал, который говорит за тебя</title>
+<meta name="description" content="Freak Visual: кроваво-чёрная эстетика, живые эффекты и темы на выбор — сакура, весна, лето, зима. Настрой цвета под себя, создай аккаунт и забери визуал.">
+<style>
+:root{
+  --font-display:"Bahnschrift","Segoe UI Semibold","Segoe UI",system-ui,-apple-system,"Roboto","Arial Narrow",sans-serif;
+  --font-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Roboto","Helvetica Neue",Arial,sans-serif;
+  --bg:#070607; --bg-rgb:7,6,7; --bg2:#22060b; --bg2-rgb:34,6,11;
+  --accent:#e0132b; --accent-rgb:224,19,43;
+  --accent2:#5c0612; --accent2-rgb:92,6,18;
+  --text:#f6e9ec; --muted:color-mix(in srgb,var(--text) 66%,transparent);
+  --card:rgba(255,255,255,.05); --card-strong:rgba(16,12,16,.84);
+  --border:rgba(var(--accent-rgb),.28);
+  --glow:rgba(var(--accent-rgb),.55); --glow-soft:rgba(var(--accent-rgb),.2);
+  --on-accent:#ffffff;
+  --r-lg:28px; --r-md:20px; --r-sm:14px;
+  --glow-strength:1;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+  font:400 16px/1.6 var(--font-body);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;position:relative;
+}
+body.no-scroll{overflow:hidden}
+h1,h2,h3,p,ul,figure{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+::selection{background:rgba(var(--accent-rgb),.45);color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1160px,100% - 44px);margin-inline:auto}
+.sm-only{display:none}
+
+/* фоновые слои */
+.bg-aura{position:fixed;inset:-12%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(58vw 58vw at 8% -4%,rgba(var(--accent-rgb),.30),transparent 64%),
+    radial-gradient(52vw 52vw at 96% 6%,rgba(var(--accent2-rgb),.42),transparent 60%),
+    radial-gradient(70vw 46vw at 50% 112%,rgba(var(--bg2-rgb),.65),transparent 66%);
+  opacity:calc(.8 * var(--glow-strength));
+  animation:aura 22s ease-in-out infinite alternate;
+}
+.fx{position:fixed;inset:0;z-index:1;pointer-events:none;width:100%;height:100%}
+.spot{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,30%),rgba(var(--accent-rgb),.15),transparent 70%);
+  opacity:calc(.9 * var(--glow-strength));transition:opacity .3s}
+.grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+
+/* шапка */
+.site-header{position:sticky;top:0;z-index:30;background:rgba(var(--bg-rgb),.72);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+  border-bottom:1px solid var(--border)}
+.header-in{display:flex;align-items:center;gap:22px;height:70px}
+.brand{display:flex;align-items:center;gap:11px;flex:none}
+.brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+  font:800 .95rem/1 var(--font-display);letter-spacing:.04em;color:var(--on-accent);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 8px 24px -8px var(--glow),inset 0 0 0 1px rgba(255,255,255,.18)}
+.brand-mark.small{width:34px;height:34px;border-radius:10px;font-size:.85rem}
+.brand-name{font:800 1.08rem/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.brand-name em{font-style:normal;color:var(--accent)}
+.nav{display:flex;gap:6px;margin-left:12px}
+.nav a{padding:8px 13px;border-radius:99px;font-size:.93rem;font-weight:600;color:var(--muted);transition:color .2s,background .2s}
+.nav a:hover{color:var(--text);background:rgba(var(--accent-rgb),.1)}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.auth-area{display:flex;align-items:center;gap:10px}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;
+  padding:16px 26px;font:700 1rem/1 var(--font-body);letter-spacing:.01em;white-space:nowrap;
+  border:1px solid transparent;transition:transform .2s,box-shadow .25s,background .25s,border-color .2s;cursor:pointer}
+.btn-sm{padding:11px 18px;border-radius:12px;font-size:.9rem}
+.btn-lg{padding:20px 30px;border-radius:18px;font-size:1.05rem}
+.btn-block{width:100%}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);
+  box-shadow:0 10px 30px -12px var(--glow),inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 44px -14px var(--accent),inset 0 0 0 1px rgba(255,255,255,.2)}
+.btn-ghost{border-color:var(--border);background:rgba(var(--accent-rgb),.05);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12);transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+
+/* герой */
+main{position:relative;z-index:5}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(24px,4vw,56px);
+  align-items:center;min-height:calc(100vh - 70px);padding:clamp(36px,5vw,72px) 0 clamp(48px,6vw,88px)}
+.kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 15px;border-radius:99px;
+  border:1px solid var(--border);background:rgba(var(--accent-rgb),.08);
+  font:600 .8rem/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px 2px var(--glow);
+  animation:pulse 2.2s ease-in-out infinite}
+.hero-title{font:800 clamp(3rem,8.6vw,7rem)/.9 var(--font-display);text-transform:uppercase;
+  letter-spacing:-.02em;margin:22px 0 20px;display:flex;flex-direction:column}
+.hero-title .outline{color:transparent;-webkit-text-stroke:2px var(--accent);
+  text-shadow:0 0 calc(46px * var(--glow-strength)) var(--glow)}
+@supports not (-webkit-text-stroke:1px #000){.hero-title .outline{color:var(--accent);text-shadow:none}}
+.hero-lead{max-width:56ch;font-size:clamp(1.02rem,1.35vw,1.16rem);line-height:1.6;color:var(--muted);margin-bottom:30px}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:28px}
+
+/* большая кнопка «Скачать» */
+.dl-btn{position:relative;display:inline-flex;align-items:center;gap:18px;overflow:hidden;
+  padding:18px 38px 18px 22px;border-radius:22px;color:var(--on-accent);
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 115%);
+  box-shadow:0 16px 54px -12px var(--glow),0 0 0 1px rgba(255,255,255,.16) inset,0 2px 0 rgba(255,255,255,.22) inset;
+  transition:transform .25s cubic-bezier(.2,.8,.3,1.2),box-shadow .25s;isolation:isolate}
+.dl-btn::after{content:"";position:absolute;top:-10%;left:-70%;width:42%;height:120%;z-index:-1;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);
+  transform:skewX(-22deg);animation:sheen 3.6s ease-in-out infinite}
+.dl-btn:hover{transform:translateY(-4px) scale(1.025);
+  box-shadow:0 24px 70px -12px var(--accent),0 0 0 1px rgba(255,255,255,.24) inset,0 2px 0 rgba(255,255,255,.26) inset}
+.dl-btn:active{transform:translateY(-1px) scale(.99)}
+.dl-ico{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.dl-text{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left}
+.dl-text strong{font:800 clamp(1.5rem,2.6vw,2rem)/1 var(--font-display);letter-spacing:.035em;text-transform:uppercase}
+.dl-text small{font:600 .78rem/1.2 var(--font-body);letter-spacing:.02em;opacity:.85}
+.dl-btn-xl{padding:22px 52px 22px 28px;border-radius:26px}
+.dl-btn-xl .dl-ico{width:64px;height:64px}
+.dl-btn-xl .dl-text strong{font-size:clamp(1.9rem,4vw,2.7rem)}
+.hero-ticks{display:flex;flex-wrap:wrap;gap:10px 22px}
+.hero-ticks li{position:relative;padding-left:24px;font-size:.92rem;font-weight:600;color:var(--muted)}
+.hero-ticks li::before{content:"";position:absolute;left:0;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,var(--accent),var(--accent2));box-shadow:0 0 10px var(--glow)}
+
+/* витрина в герое */
+.hero-art{display:flex;justify-content:center;perspective:1200px}
+.showcase{position:relative;width:min(380px,100%);aspect-ratio:1/1.06;border-radius:36px;overflow:hidden;
+  border:1px solid var(--border);display:grid;place-items:center;transform-style:preserve-3d;
+  background:linear-gradient(160deg,rgba(var(--accent-rgb),.18),rgba(var(--accent2-rgb),.1) 46%,transparent 78%),var(--card);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 44px 100px -44px var(--glow),0 0 0 1px rgba(255,255,255,.05) inset;
+  transition:transform .25s ease-out}
+.showcase-ring{position:absolute;width:82%;aspect-ratio:1;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 6%,var(--accent) 16%,transparent 30% 54%,var(--accent2) 68%,transparent 82%);
+  -webkit-mask:radial-gradient(circle,transparent 57%,#000 59%,#000 65%,transparent 67%);
+  mask:radial-gradient(circle,transparent 57%,#000 59%,#000 65%,transparent 67%);
+  animation:spin 14s linear infinite}
+.showcase-body{position:relative;z-index:1;text-align:center;padding:24px;animation:float 6.5s ease-in-out infinite alternate}
+.emblem{width:96px;height:96px;margin:0 auto 18px;border-radius:28px;display:grid;place-items:center;
+  font:800 2.15rem/1 var(--font-display);letter-spacing:.02em;color:var(--on-accent);transform:rotate(-4deg);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 18px 50px -14px var(--glow),0 0 0 1px rgba(255,255,255,.2) inset}
+.sc-name{font:800 1.45rem/1 var(--font-display);letter-spacing:.16em;text-transform:uppercase}
+.sc-theme{margin-top:9px;color:var(--muted);font-size:.92rem}
+.sc-theme b{color:var(--accent)}
+.sc-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.sc-chips span{font-size:.78rem;font-weight:600;padding:7px 12px;border-radius:99px;
+  border:1px solid var(--border);background:rgba(var(--accent-rgb),.08)}
+
+/* секции */
+.section{position:relative;padding:clamp(64px,9vw,118px) 0}
+.sec-head{max-width:720px;margin-bottom:34px}
+.eyebrow{font:700 .8rem/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.sec-head h2,.dl-title{font:800 clamp(2rem,4.6vw,3.4rem)/1 var(--font-display);letter-spacing:-.015em;text-transform:uppercase}
+.lead{margin-top:14px;color:var(--muted);font-size:1.05rem;line-height:1.6;max-width:60ch}
+@keyframes aura{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{from{transform:translateY(-9px)}to{transform:translateY(11px)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.55}}
+@keyframes sheen{0%{left:-70%}55%,100%{left:140%}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* что внутри */
+.features-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.feature{position:relative;padding:24px 22px 26px;border-radius:var(--r-md);border:1px solid var(--border);
+  background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s}
+.feature::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(120% 90% at 0% 0%,rgba(var(--accent-rgb),.18),transparent 60%)}
+.feature:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 22px 56px -26px var(--glow)}
+.feature:hover::before{opacity:1}
+.feature .num{font:700 .78rem/1 var(--font-display);letter-spacing:.16em;color:var(--accent)}
+.feature .f-ico{width:44px;height:44px;margin:16px 0 14px;border-radius:14px;display:grid;place-items:center;
+  color:var(--accent);border:1px solid var(--border);background:rgba(var(--accent-rgb),.09)}
+.feature h3{font:700 1.18rem/1.25 var(--font-body);margin-bottom:8px}
+.feature p{font-size:.93rem;line-height:1.55;color:var(--muted)}
+
+/* студия визуала */
+.theme-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.theme-tab{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 9px;border-radius:999px;
+  border:1px solid var(--border);background:var(--card);color:var(--text);
+  font:600 .95rem/1 var(--font-body);transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.theme-tab:hover{transform:translateY(-2px);border-color:var(--accent)}
+.theme-tab[aria-selected="true"]{border-color:var(--accent);background:rgba(var(--accent-rgb),.1);
+  box-shadow:0 0 0 3px rgba(var(--accent-rgb),.2),0 12px 32px -14px var(--glow)}
+.theme-tab .swatch{width:26px;height:26px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,var(--sw-a) 0 50%,var(--sw-b) 50% 100%);
+  box-shadow:inset 0 0 0 3px var(--sw-bg),0 0 0 1px rgba(var(--accent-rgb),.35)}
+.theme-tab .tt-sub{font:500 .78rem/1 var(--font-body);color:var(--muted)}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:stretch}
+.panel{padding:24px;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--card);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.panel h3{font:700 1.08rem/1.3 var(--font-body);margin-bottom:16px}
+.panel h3 span{color:var(--accent)}
+.color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.color-field{display:flex;align-items:center;gap:11px;min-width:0;padding:9px 12px 9px 9px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:rgba(var(--accent-rgb),.04);cursor:pointer;
+  transition:border-color .2s,background .2s}
+.color-field:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.08)}
+.color-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.color-field input[type=color]{-webkit-appearance:none;appearance:none;width:40px;height:40px;flex:none;
+  padding:0;border:0;border-radius:12px;background:none;cursor:pointer}
+.color-field input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.color-field input[type=color]::-webkit-color-swatch{border:1px solid rgba(255,255,255,.35);border-radius:12px}
+.color-field input[type=color]::-moz-color-swatch{border:1px solid rgba(255,255,255,.35);border-radius:12px}
+.cf-name{flex:1;min-width:0;font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-hex{font:600 .76rem/1 ui-monospace,Consolas,"Courier New",monospace;color:var(--muted);letter-spacing:.03em}
+.range-row{display:flex;flex-direction:column;gap:12px;margin:20px 0 14px}
+.range-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.range-head label{font-size:.88rem;font-weight:600}
+.range-head output{font:600 .8rem/1 ui-monospace,Consolas,"Courier New",monospace;color:var(--accent)}
+.range-row input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;background:transparent;cursor:pointer}
+.range-row input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--fill,50%),rgba(var(--accent-rgb),.16) var(--fill,50%));
+  box-shadow:inset 0 0 0 1px var(--border)}
+.range-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;
+  background:var(--text);border:4px solid var(--accent);box-shadow:0 0 14px var(--glow)}
+.range-row input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(var(--accent-rgb),.16);box-shadow:inset 0 0 0 1px var(--border)}
+.range-row input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--accent)}
+.range-row input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--text);border:4px solid var(--accent);box-shadow:0 0 14px var(--glow)}
+.range-row input[type=range]:focus-visible{outline:none}
+.range-row input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:3px}
+.switch{display:inline-flex;align-items:center;gap:11px;font-size:.9rem;font-weight:600;cursor:pointer;user-select:none;margin-bottom:18px}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .track{position:relative;flex:none;width:44px;height:26px;border-radius:99px;
+  border:1px solid var(--border);background:rgba(var(--accent-rgb),.14);transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:var(--accent);transition:transform .2s,box-shadow .2s}
+.switch input:checked + .track{background:rgba(var(--accent-rgb),.42)}
+.switch input:checked + .track::after{transform:translateX(18px);box-shadow:0 0 12px var(--glow)}
+.switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:3px}
+.ctl-actions{display:flex;flex-wrap:wrap;gap:10px}
+.preview{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:340px}
+.mock{position:relative;width:100%;max-width:420px;border-radius:22px;border:1px solid var(--border);overflow:hidden;
+  background:var(--card-strong);box-shadow:0 34px 80px -34px var(--glow),0 0 0 1px rgba(255,255,255,.04) inset}
+.mock-bar{display:flex;gap:6px;padding:13px 15px;border-bottom:1px solid var(--border)}
+.mock-bar span{width:9px;height:9px;border-radius:50%;background:rgba(var(--accent-rgb),.35)}
+.mock-bar span:first-child{background:var(--accent);box-shadow:0 0 10px var(--glow)}
+.mock-body{position:relative;z-index:1;padding:22px 24px 28px}
+.mock-kicker{font:700 .68rem/1 var(--font-display);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.mock-title{font:800 clamp(2.1rem,4.4vw,2.8rem)/.94 var(--font-display);text-transform:uppercase;letter-spacing:-.01em;margin:12px 0 14px}
+.mock-title em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--accent)}
+.mock-line{height:8px;border-radius:99px;background:rgba(var(--accent-rgb),.18);width:84%;margin-bottom:8px}
+.mock-line.short{width:54%}
+.mock-btn{display:inline-block;margin-top:16px;padding:12px 24px;border-radius:12px;
+  font:800 .82rem/1 var(--font-display);letter-spacing:.07em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);
+  box-shadow:0 12px 32px -12px var(--glow)}
+.mock-orb{position:absolute;right:-56px;bottom:-70px;width:230px;height:230px;border-radius:50%;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle at 35% 35%,var(--accent),transparent 70%);filter:blur(8px)}
+
+/* финальный блок скачивания */
+.dl-card{position:relative;overflow:hidden;text-align:center;padding:clamp(38px,6vw,76px) 22px;border-radius:36px;
+  border:1px solid var(--border);
+  background:radial-gradient(70% 130% at 50% 0%,rgba(var(--accent-rgb),.24),transparent 68%),var(--card);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.dl-card::before{content:"";position:absolute;left:50%;bottom:-46%;width:min(760px,110%);aspect-ratio:2/1;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(var(--accent-rgb),.32),transparent 72%);pointer-events:none}
+.dl-card > *{position:relative}
+.dl-title{margin-bottom:12px}
+.dl-title .outline{color:transparent;-webkit-text-stroke:2px var(--accent)}
+.dl-card .lead{margin:0 auto 30px}
+.dl-note{margin-top:20px;font-size:.86rem;color:var(--muted)}
+
+/* подвал */
+.site-footer{position:relative;z-index:5;border-top:1px solid var(--border);padding:30px 0 38px;
+  background:rgba(var(--bg-rgb),.5)}
+.foot-in{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.foot-brand{display:flex;align-items:center;gap:11px}
+.foot-brand strong{display:block;font:800 .98rem/1.2 var(--font-display);letter-spacing:.1em;text-transform:uppercase}
+.foot-brand span{font-size:.82rem;color:var(--muted)}
+.foot-note{font-size:.84rem;color:var(--muted);max-width:44ch}
+.foot-link{margin-left:auto;font-size:.86rem;font-weight:600;color:var(--muted);border-bottom:1px dashed var(--border);padding-bottom:2px;transition:color .2s,border-color .2s}
+.foot-link:hover{color:var(--text);border-color:var(--accent)}
+
+/* меню профиля */
+.user-menu{position:relative}
+.user-btn{display:inline-flex;align-items:center;gap:9px;padding:5px 12px 5px 5px;border-radius:99px;
+  border:1px solid var(--border);background:rgba(var(--accent-rgb),.07);transition:border-color .2s,background .2s}
+.user-btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.13)}
+.avatar{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font:800 .95rem/1 var(--font-display);color:var(--on-accent);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 0 1px rgba(255,255,255,.18) inset}
+.user-nick{font-weight:700;font-size:.92rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.caret{width:12px;height:12px;opacity:.7;transition:transform .2s;flex:none}
+.user-menu.open .caret{transform:rotate(180deg)}
+.menu{position:absolute;right:0;top:calc(100% + 10px);min-width:264px;padding:8px;border-radius:18px;z-index:40;
+  border:1px solid var(--border);background:var(--card-strong);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.65),0 0 40px -24px var(--glow);
+  display:none;animation:pop .18s ease}
+.user-menu.open .menu{display:block}
+.menu-head{padding:10px 12px 12px;border-bottom:1px solid var(--border);margin-bottom:6px;display:flex;flex-direction:column;gap:3px}
+.menu-head strong{font-size:.98rem}
+.menu-head span{font-size:.82rem;color:var(--muted);word-break:break-all}
+.menu-item{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:11px;font-size:.9rem;font-weight:600;
+  transition:background .15s,color .15s}
+.menu-item:hover{background:rgba(var(--accent-rgb),.12)}
+.menu-item.danger{color:#ff6b6b}
+.menu-item.danger:hover{background:rgba(255,70,70,.14)}
+
+/* модальные окна */
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .2s ease}
+.modal-card{position:relative;width:min(440px,100%);max-height:calc(100vh - 36px);overflow:auto;
+  padding:28px 26px 26px;border-radius:26px;border:1px solid var(--border);background:var(--card-strong);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  box-shadow:0 40px 100px -30px rgba(0,0,0,.7),0 0 70px -30px var(--glow);animation:pop .24s cubic-bezier(.2,.8,.3,1.15)}
+.modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--border);color:var(--muted);font-size:1.2rem;line-height:1;transition:color .2s,border-color .2s,background .2s}
+.modal-close:hover{color:var(--text);border-color:var(--accent);background:rgba(var(--accent-rgb),.1)}
+.auth-brand{display:flex;align-items:center;gap:10px;font:800 1rem/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+.auth-brand i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--glow)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(var(--accent-rgb),.08);
+  border:1px solid var(--border);margin-bottom:18px}
+.auth-tabs button{padding:10px;border-radius:11px;font-weight:700;font-size:.93rem;color:var(--muted);transition:background .2s,color .2s}
+.auth-tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);
+  box-shadow:0 8px 24px -10px var(--glow)}
+.modal-title{font:800 1.5rem/1.15 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:8px}
+.modal-sub{font-size:.92rem;color:var(--muted);line-height:1.5;margin-bottom:18px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field[hidden]{display:none !important}
+.field label{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.field input{height:48px;width:100%;padding:0 15px;border-radius:13px;border:1px solid var(--border);
+  background:rgba(var(--accent-rgb),.05);color:var(--text);font-size:1rem;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+.field input::placeholder{color:var(--muted);opacity:.75}
+.field input:focus{border-color:var(--accent);background:rgba(var(--accent-rgb),.08);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18)}
+.field input[aria-invalid="true"]{border-color:#ff5b5b;box-shadow:0 0 0 4px rgba(255,91,91,.16)}
+.field .hint{font-size:.78rem;color:var(--muted)}
+.form-error{margin:0 0 14px;padding:11px 14px;border-radius:12px;font-size:.88rem;font-weight:600;line-height:1.4;
+  color:#ffb3b3;background:rgba(255,70,70,.12);border:1px solid rgba(255,70,70,.4)}
+.auth-note{margin-top:14px;font-size:.8rem;line-height:1.45;color:var(--muted);text-align:center}
+.link-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.link-actions .btn{flex:1 1 auto}
+.link-hint{margin-top:16px;padding:12px 14px;border-radius:12px;border:1px dashed var(--border);font-size:.82rem;line-height:1.5;color:var(--muted)}
+
+/* тосты */
+.toast-wrap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(440px,calc(100% - 28px))}
+.toast{padding:13px 20px;border-radius:14px;border:1px solid var(--border);background:var(--card-strong);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:.92rem;font-weight:600;text-align:center;
+  box-shadow:0 20px 50px -18px rgba(0,0,0,.6),0 0 30px -16px var(--glow);
+  opacity:0;transform:translateY(12px);transition:opacity .28s,transform .28s;max-width:100%}
+.toast.show{opacity:1;transform:none}
+
+/* адаптив */
+@media (max-width:1040px){
+  .features-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studio-grid{grid-template-columns:1fr}
+  .preview{min-height:300px}
+}
+@media (max-width:900px){
+  .nav{display:none}
+  .hero-grid{grid-template-columns:1fr;min-height:0;gap:36px;padding-top:40px}
+  .hero-art{order:2}
+  .showcase{width:min(320px,100%)}
+}
+@media (max-width:600px){
+  .wrap{width:min(1160px,100% - 32px)}
+  .features-grid{grid-template-columns:1fr}
+  .color-grid{grid-template-columns:1fr}
+  .sm-only{display:inline}
+  .lg-only{display:none}
+  .header-in{gap:8px;height:62px}
+  .brand{gap:7px}
+  .brand-mark{width:34px;height:34px;border-radius:10px;font-size:.85rem}
+  .brand-name{font-size:.9rem;letter-spacing:.05em}
+  .header-actions{gap:8px}
+  .auth-area{gap:7px}
+  .header-actions .btn-sm{padding:10px 13px;font-size:.85rem;border-radius:11px}
+  .hero-title{margin:18px 0 16px}
+  .hero-actions{flex-direction:column;align-items:stretch}
+  .hero-actions .dl-btn{justify-content:flex-start}
+  .hero-actions .btn{justify-content:center}
+  .dl-btn{padding:15px 26px 15px 16px;gap:14px;border-radius:18px}
+  .dl-btn .dl-ico{width:46px;height:46px}
+  .dl-btn-xl{padding:18px 26px 18px 18px}
+  .dl-btn-xl .dl-ico{width:54px;height:54px}
+  .dl-text strong{font-size:1.45rem}
+  .panel{padding:18px}
+  .foot-link{margin-left:0}
+  .user-nick{display:none}
+  .user-btn{padding:4px}
+  .menu{right:-6px}
+}
+@media (max-width:400px){
+  .brand-name{font-size:.82rem;letter-spacing:.02em}
+  .header-actions .btn-sm{padding:9px 10px;font-size:.8rem}
+  .auth-area{gap:6px}
+}
+@media (max-width:345px){
+  .brand-name{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .bg-aura{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-aura" aria-hidden="true"></div>
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+<div class="spot" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-header" id="top">
+  <div class="wrap header-in">
+    <a class="brand" href="#top" aria-label="Freak Visual — на главную">
+      <span class="brand-mark" aria-hidden="true">FV</span>
+      <span class="brand-name">Freak<em>Visual</em></span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="#features">Что внутри</a>
+      <a href="#studio">Студия визуала</a>
+      <a href="#download">Скачать</a>
+    </nav>
+    <div class="header-actions">
+      <div id="authArea" class="auth-area"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="kicker"><i aria-hidden="true"></i>Freak Visual — визуал-пак</span>
+        <h1 class="hero-title" id="heroTitle"><span>Freak</span><span class="outline">Visual</span></h1>
+        <p class="hero-lead">Тёмная эстетика, живые эффекты и темы под настроение. Настрой визуал под себя — от кроваво-чёрного до сакуры, весны, лета и зимы.</p>
+        <div class="hero-actions">
+          <a class="dl-btn" data-dl href="#" aria-label="Скачать Freak Visual">
+            <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></span>
+            <span class="dl-text"><strong>Скачать</strong><small>сначала войди в аккаунт</small></span>
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#studio">Открыть студию визуала</a>
+        </div>
+        <ul class="hero-ticks">
+          <li>5 тем на выбор</li>
+          <li>свои цвета и эффекты</li>
+          <li>профиль с настройками</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="showcase" id="showcase">
+          <div class="showcase-ring"></div>
+          <div class="showcase-body">
+            <div class="emblem">FV</div>
+            <div class="sc-name">Freak Visual</div>
+            <div class="sc-theme">тема · <b id="showcaseTheme">Кровь</b></div>
+            <div class="sc-chips"><span>частицы</span><span>свечение</span><span>свои цвета</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="featuresTitle">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow">Что внутри</p>
+        <h2 id="featuresTitle">Не просто обои, а характер</h2>
+        <p class="lead">Каждая деталь визуала настраивается прямо на сайте: тема, палитра, плотность частиц и сила свечения. Выбирай настроение и смотри, как всё меняется на лету.</p>
+      </header>
+      <div class="features-grid">
+        <article class="feature">
+          <span class="num">01</span>
+          <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18c-2 0-2.5-2-1.4-3.2.9-1 2.6-.6 3.4-2 .9-1.6-.2-3.4-2-3.8-1.6-.4-2.3-1.7-2-3.2.3-1.8 1-3.6 2-5.8Z"/></svg></div>
+          <h3>Пять тем</h3>
+          <p>Кровь, сакура, весна, лето и зима. Переключаются одним нажатием — вместе с палитрой и частицами.</p>
+        </article>
+        <article class="feature">
+          <span class="num">02</span>
+          <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.7 0 2-1.2 1.3-2.2-.8-1.1.1-2.3 1.4-2.3H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5Z"/><circle cx="7.5" cy="11.5" r="1.1"/><circle cx="10.5" cy="7.5" r="1.1"/><circle cx="15" cy="8" r="1.1"/></svg></div>
+          <h3>Свои цвета</h3>
+          <p>Акцент, второй цвет, фон и текст — всё в твоих руках. Плюс свечение, плотность частиц и скорость анимации.</p>
+        </article>
+        <article class="feature">
+          <span class="num">03</span>
+          <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg></div>
+          <h3>Живой фон</h3>
+          <p>Угли, лепестки, листья, искры и снежинки — у каждой темы свой характер движения за курсором.</p>
+        </article>
+        <article class="feature">
+          <span class="num">04</span>
+          <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5"/></svg></div>
+          <h3>Профиль</h3>
+          <p>Создай аккаунт или войди — и твоя тема с цветами сохранится за профилем. Приветствие по нику прилагается.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="studio" aria-labelledby="studioTitle">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow">Студия визуала</p>
+        <h2 id="studioTitle">Подстрой всё под себя</h2>
+        <p class="lead">Выбери тему, поменяй цвета и интенсивность эффектов — сайт изменится сразу. Настройки сохраняются в профиле, а без входа — в этом браузере.</p>
+      </header>
+      <div class="theme-tabs" role="tablist" aria-label="Темы оформления" id="themeTabs"></div>
+      <div class="studio-grid">
+        <div class="panel controls">
+          <h3>Цвета темы «<span id="ctlThemeName">Кровь</span>»</h3>
+          <div class="color-grid">
+            <label class="color-field"><input type="color" data-color-key="accent" value="#e0132b" aria-label="Цвет акцента"><span class="cf-name">Акцент</span><code class="cf-hex">#E0132B</code></label>
+            <label class="color-field"><input type="color" data-color-key="accent2" value="#5c0612" aria-label="Второй цвет"><span class="cf-name">Второй цвет</span><code class="cf-hex">#5C0612</code></label>
+            <label class="color-field"><input type="color" data-color-key="bg" value="#070607" aria-label="Цвет фона"><span class="cf-name">Фон</span><code class="cf-hex">#070607</code></label>
+            <label class="color-field"><input type="color" data-color-key="text" value="#f6e9ec" aria-label="Цвет текста"><span class="cf-name">Текст</span><code class="cf-hex">#F6E9EC</code></label>
+          </div>
+          <div class="range-row">
+            <div>
+              <div class="range-head"><label for="rgParticles">Плотность частиц</label><output id="outParticles" for="rgParticles">70</output></div>
+              <input type="range" id="rgParticles" min="0" max="120" step="5" value="70">
+            </div>
+            <div>
+              <div class="range-head"><label for="rgGlow">Сила свечения</label><output id="outGlow" for="rgGlow">1.00</output></div>
+              <input type="range" id="rgGlow" min="0.2" max="2" step="0.05" value="1">
+            </div>
+            <div>
+              <div class="range-head"><label for="rgSpeed">Скорость анимации</label><output id="outSpeed" for="rgSpeed">1.00</output></div>
+              <input type="range" id="rgSpeed" min="0.25" max="2.5" step="0.05" value="1">
+            </div>
+          </div>
+          <label class="switch"><input type="checkbox" id="motionToggle" checked><span class="track" aria-hidden="true"></span><span>Живой фон</span></label>
+          <div class="ctl-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="randomize">Случайная палитра</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="resetTheme">Сбросить тему</button>
+          </div>
+        </div>
+        <div class="panel preview" aria-hidden="true">
+          <div class="mock">
+            <div class="mock-bar"><span></span><span></span><span></span></div>
+            <div class="mock-body">
+              <div class="mock-kicker">Freak Visual</div>
+              <div class="mock-title">Твой<br><em>визуал</em></div>
+              <div class="mock-line"></div>
+              <div class="mock-line short"></div>
+              <div class="mock-btn">Скачать</div>
+            </div>
+            <div class="mock-orb"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="download" aria-labelledby="dlTitle" style="padding-top:0">
+    <div class="wrap">
+      <div class="dl-card">
+        <p class="eyebrow">Готово к установке</p>
+        <h2 class="dl-title" id="dlTitle">Забирай <span class="outline">Freak Visual</span></h2>
+        <p class="lead">Один клик — и ссылка откроется в новой вкладке. Визуал уже ждёт.</p>
+        <a class="dl-btn dl-btn-xl" data-dl href="#" aria-label="Скачать Freak Visual">
+          <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></span>
+          <span class="dl-text"><strong>Скачать</strong><small>сначала войди в аккаунт</small></span>
+        </a>
+        <p class="dl-note" id="dlNote">Кнопка доступна после входа или регистрации.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <span class="brand-mark small" aria-hidden="true">FV</span>
+      <div><strong>Freak Visual</strong><span>визуал, который говорит за тебя</span></div>
+    </div>
+    <p class="foot-note">Аккаунты и настройки визуала хранятся локально в этом браузере.</p>
+    <button class="foot-link" id="openLinkSettings" type="button">Ссылка для кнопки «Скачать»</button>
+  </div>
+</footer>
+
+<!-- вход и регистрация -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-backdrop" data-close-auth></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+    <button class="modal-close" type="button" data-close-auth aria-label="Закрыть окно">×</button>
+    <div class="auth-brand"><i aria-hidden="true"></i>Freak Visual</div>
+    <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+      <button type="button" role="tab" id="tabLogin" data-auth-tab="login" aria-selected="true">Вход</button>
+      <button type="button" role="tab" id="tabRegister" data-auth-tab="register" aria-selected="false">Регистрация</button>
+    </div>
+    <h2 class="modal-title" id="authHeading">С возвращением</h2>
+    <p class="modal-sub" id="authSub">Войди, чтобы вернуть свою тему, цвета и эффекты.</p>
+    <form id="authForm" novalidate>
+      <p class="form-error" id="authError" role="alert" hidden></p>
+      <div class="field" data-for="register" hidden>
+        <label for="regNick">Ник</label>
+        <input id="regNick" name="nick" type="text" maxlength="20" placeholder="например, freak_01" autocomplete="username" aria-describedby="nickHint">
+        <span class="hint" id="nickHint">3–20 символов: буквы, цифры или «_»</span>
+      </div>
+      <div class="field" data-for="register" hidden>
+        <label for="regEmail">Почта</label>
+        <input id="regEmail" name="email" type="email" placeholder="you@mail.ru" autocomplete="email">
+      </div>
+      <div class="field" data-for="login">
+        <label for="loginId">Ник или почта</label>
+        <input id="loginId" name="loginId" type="text" placeholder="freak_01" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="authPass">Пароль</label>
+        <input id="authPass" name="password" type="password" placeholder="минимум 6 символов" autocomplete="current-password">
+      </div>
+      <div class="field" data-for="register" hidden>
+        <label for="regPass2">Повтори пароль</label>
+        <input id="regPass2" name="password2" type="password" placeholder="ещё раз" autocomplete="new-password">
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Войти</button>
+      <p class="auth-note">Аккаунт и настройки хранятся в этом браузере и никуда не отправляются.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ссылка для кнопки «Скачать» -->
+<div class="modal" id="linkModal" hidden>
+  <div class="modal-backdrop" data-close-link></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="linkHeading">
+    <button class="modal-close" type="button" data-close-link aria-label="Закрыть окно">×</button>
+    <h2 class="modal-title" id="linkHeading">Ссылка для кнопки</h2>
+    <p class="modal-sub">Вставь ссылку — она откроется в новой вкладке у всех, кто нажмёт «Скачать». Например, на облако или файл.</p>
+    <form id="linkForm" novalidate>
+      <p class="form-error" id="linkError" role="alert" hidden></p>
+      <div class="field">
+        <label for="linkInput">Адрес ссылки</label>
+        <input id="linkInput" name="url" type="url" inputmode="url" placeholder="https://..." autocomplete="off">
+      </div>
+      <div class="link-actions">
+        <button class="btn btn-primary" type="submit" id="linkSave">Сохранить</button>
+        <button class="btn btn-ghost" type="button" id="linkClear">Убрать ссылку</button>
+      </div>
+      <p class="link-hint">Здесь ссылка сохраняется в этом браузере. Чтобы она была у всех посетителей, её прописывают в коде сайта — строка <code>FREAK_CONFIG.downloadUrl</code> в начале скрипта.</p>
+    </form>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+'use strict';
+/* ===== Настройки сайта ===== */
+var FREAK_CONFIG = {
+  /* Ссылка для большой кнопки «Скачать» — открывается в новой вкладке у всех посетителей. */
+  downloadUrl: 'https://wdho.ru/Kjrm'
+};
+
+/* ===== Мелкие помощники ===== */
+var memStore = {};
+var store = {
+  get: function(key, def){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return (key in memStore) ? memStore[key] : def; } },
+  set: function(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ memStore[key] = val; } },
+  del: function(key){ try{ localStorage.removeItem(key); }catch(e){ delete memStore[key]; } }
+};
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function clampNum(v, min, max, def){ v = Number(v); if(!isFinite(v)) return def; return Math.min(max, Math.max(min, v)); }
+function isHex(v){ return /^#[0-9a-fA-F]{6}$/.test(String(v || '')); }
+function hexToRgb(hex){
+  var h = String(hex || '').replace('#', '');
+  if(h.length === 3) h = h.charAt(0)+h.charAt(0)+h.charAt(1)+h.charAt(1)+h.charAt(2)+h.charAt(2);
+  if(!/^[0-9a-fA-F]{6}$/.test(h)) return { r:0, g:0, b:0 };
+  return { r:parseInt(h.slice(0,2),16), g:parseInt(h.slice(2,4),16), b:parseInt(h.slice(4,6),16) };
+}
+function rgbToHex(r, g, b){
+  function f(n){ var s = Math.max(0, Math.min(255, Math.round(n))).toString(16); return s.length < 2 ? '0' + s : s; }
+  return '#' + f(r) + f(g) + f(b);
+}
+function hslToHex(h, s, l){
+  h = ((h % 360) + 360) % 360; s = s / 100; l = l / 100;
+  var a = s * Math.min(l, 1 - l);
+  function f(n){
+    var k = (n + h / 30) % 12;
+    return l - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)));
+  }
+  return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255);
+}
+function lum(hex){ var c = hexToRgb(hex); return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255; }
+function reduceMotion(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+
+/* ===== Темы ===== */
+var THEME_ORDER = ['blood', 'sakura', 'spring', 'summer', 'winter'];
+var THEMES = {
+  blood:  { name:'Кровь',  particle:'ember', particleWord:'угли',      bg:'#070607', bg2:'#22060b', accent:'#e0132b', accent2:'#5c0612', text:'#f6e9ec' },
+  sakura: { name:'Сакура', particle:'petal', particleWord:'лепестки',  bg:'#fff2f7', bg2:'#ffd3e3', accent:'#ff4f93', accent2:'#ffb1cf', text:'#3b1526' },
+  spring: { name:'Весна',  particle:'leaf',  particleWord:'листья',    bg:'#f1fbef', bg2:'#c8ecc0', accent:'#2fae68', accent2:'#a9e05f', text:'#13301d' },
+  summer: { name:'Лето',   particle:'spark', particleWord:'искры',     bg:'#fff8e9', bg2:'#ffdfa8', accent:'#ff8a00', accent2:'#ff4d6d', text:'#3a2306' },
+  winter: { name:'Зима',   particle:'snow',  particleWord:'снежинки',  bg:'#071320', bg2:'#123a5c', accent:'#63d2ff', accent2:'#bfeaff', text:'#eaf4ff' }
+};
+var COLOR_KEYS = ['accent', 'accent2', 'bg', 'text'];
+
+/* ===== Живой фон (частицы) ===== */
+var fxCanvas = null, fxCtx = null;
+var FX_TAU = Math.PI * 2;
+var fxCfg = { type:'ember', accent:'#e0132b', accent2:'#5c0612', count:70, speed:1, motion:true };
+var fxParts = [], fxRaf = 0, fxLast = 0, fxW = 0, fxH = 0;
+function fxRand(a, b){ return a + Math.random() * (b - a); }
+
+function fxResize(){
+  if(!fxCanvas) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxW = window.innerWidth; fxH = window.innerHeight;
+  fxCanvas.width = Math.floor(fxW * dpr); fxCanvas.height = Math.floor(fxH * dpr);
+  if(fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function fxMake(p, initial){
+  var t = fxCfg.type;
+  p.color = (t === 'snow') ? '#ffffff' : (Math.random() < 0.74 ? fxCfg.accent : fxCfg.accent2);
+  p.ph = fxRand(0, FX_TAU); p.sw = fxRand(0.6, 1.8);
+  p.rot = 0; p.vr = 0; p.glow = 0;
+  if(t === 'ember'){
+    p.shape = 'circle'; p.s = Math.random() < 0.12 ? fxRand(4, 6.5) : fxRand(1.2, 3.6);
+    p.x = fxRand(0, fxW); p.y = initial ? fxRand(0, fxH) : fxH + fxRand(6, 40);
+    p.vy = -fxRand(0.25, 1.1); p.vx = fxRand(-0.25, 0.25);
+    p.a = fxRand(0.35, 0.9); p.glow = fxRand(6, 16);
+  } else if(t === 'petal'){
+    p.shape = 'petal'; p.s = fxRand(5, 11);
+    p.x = fxRand(0, fxW); p.y = initial ? fxRand(-20, fxH) : -fxRand(10, 60);
+    p.vy = fxRand(0.5, 1.4); p.vx = fxRand(-0.25, 0.65);
+    p.rot = fxRand(0, FX_TAU); p.vr = fxRand(-0.025, 0.025);
+    p.a = fxRand(0.55, 0.95);
+  } else if(t === 'leaf'){
+    p.shape = 'leaf'; p.s = fxRand(5, 10);
+    p.x = fxRand(0, fxW); p.y = initial ? fxRand(-20, fxH) : -fxRand(10, 50);
+    p.vy = fxRand(0.7, 1.6); p.vx = fxRand(-0.5, 0.5);
+    p.rot = fxRand(0, FX_TAU); p.vr = fxRand(-0.03, 0.03);
+    p.a = fxRand(0.6, 0.95);
+  } else if(t === 'spark'){
+    p.shape = 'spark'; p.s = fxRand(1.5, 5.5);
+    p.x = fxRand(0, fxW); p.y = initial ? fxRand(0, fxH) : fxH + fxRand(0, 60);
+    p.vy = -fxRand(0.12, 0.5); p.vx = fxRand(-0.2, 0.2);
+    p.a = fxRand(0.25, 0.75); p.glow = fxRand(6, 18);
+  } else {
+    p.shape = 'snow'; p.s = fxRand(1.4, 4.6);
+    p.x = fxRand(0, fxW); p.y = initial ? fxRand(-20, fxH) : -fxRand(5, 30);
+    p.vy = fxRand(0.4, 1.4); p.vx = fxRand(-0.35, 0.35);
+    p.a = fxRand(0.5, 0.95);
+  }
+  return p;
+}
+
+function fxSync(){
+  var target = Math.round(fxCfg.count * (fxW < 700 ? 0.6 : 1));
+  while(fxParts.length < target) fxParts.push(fxMake({}, true));
+  if(fxParts.length > target) fxParts.length = target;
+}
+
+function fxUpdate(k){
+  var i, p, i0;
+  for(i = 0; i < fxParts.length; i++){
+    p = fxParts[i];
+    p.ph += 0.012 * p.sw * k;
+    if(p.shape === 'circle'){
+      p.y += p.vy * k;
+      p.x += (p.vx + Math.sin(p.ph) * 0.35) * k;
+      if(p.y < -24) fxMake(p, false);
+    } else if(p.shape === 'spark'){
+      p.y += p.vy * k;
+      p.x += (p.vx + Math.sin(p.ph) * 0.3) * k;
+      if(p.y < -24){ p.y = fxH + 12; p.x = fxRand(0, fxW); p.a = fxRand(0.25, 0.75); }
+    } else {
+      p.y += p.vy * k;
+      p.x += (p.vx + Math.sin(p.ph) * 0.7) * k;
+      p.rot += p.vr * k;
+      if(p.y > fxH + 26) fxMake(p, false);
+      if(p.x < -34) p.x = fxW + 24;
+      if(p.x > fxW + 34) p.x = -24;
+    }
+    if(p.x < -40) p.x = fxW + 30;
+    if(p.x > fxW + 40) p.x = -30;
+  }
+  i0 = 0;
+  return i0;
+}
+
+function fxDraw(){
+  if(!fxCtx) return;
+  var ctx = fxCtx, i, p;
+  ctx.clearRect(0, 0, fxW, fxH);
+  for(i = 0; i < fxParts.length; i++){
+    p = fxParts[i];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.globalAlpha = p.a;
+    if(p.shape === 'circle'){
+      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = p.glow;
+      ctx.beginPath(); ctx.arc(0, 0, p.s, 0, FX_TAU); ctx.fill();
+    } else if(p.shape === 'petal'){
+      ctx.rotate(p.rot); ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.s);
+      ctx.bezierCurveTo(p.s * 0.95, -p.s * 0.62, p.s * 0.95, p.s * 0.62, 0, p.s);
+      ctx.bezierCurveTo(-p.s * 0.95, p.s * 0.62, -p.s * 0.95, -p.s * 0.62, 0, -p.s);
+      ctx.fill();
+    } else if(p.shape === 'leaf'){
+      ctx.rotate(p.rot); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * 0.42, 0, 0, FX_TAU); ctx.fill();
+      ctx.globalAlpha = p.a * 0.35; ctx.strokeStyle = '#000000'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-p.s * 0.85, 0); ctx.lineTo(p.s * 0.85, 0); ctx.stroke();
+    } else if(p.shape === 'spark'){
+      ctx.globalAlpha = p.a * (0.55 + 0.45 * Math.sin(p.ph * 2.2));
+      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = p.glow;
+      ctx.beginPath(); ctx.arc(0, 0, p.s, 0, FX_TAU); ctx.fill();
+    } else {
+      ctx.fillStyle = p.color; ctx.shadowColor = '#bfeaff'; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(0, 0, p.s, 0, FX_TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function fxFrame(ts){
+  if(!fxLast) fxLast = ts;
+  var dt = Math.min(60, ts - fxLast);
+  fxLast = ts;
+  fxUpdate(dt / 16.67 * fxCfg.speed);
+  fxDraw();
+  fxRaf = fxCfg.motion ? window.requestAnimationFrame(fxFrame) : 0;
+}
+
+function fxStart(){
+  if(fxRaf) window.cancelAnimationFrame(fxRaf);
+  fxRaf = 0; fxLast = 0;
+  if(!fxCanvas || !fxCtx) return;
+  if(fxCfg.motion && !document.hidden){
+    fxRaf = window.requestAnimationFrame(fxFrame);
+  } else {
+    fxDraw();
+  }
+}
+
+/* Обновить настройки живого фона и перезапустить его */
+function fxSet(cfg){
+  var typeChanged = cfg.type && cfg.type !== fxCfg.type;
+  if(cfg.type) fxCfg.type = cfg.type;
+  if(cfg.accent) fxCfg.accent = cfg.accent;
+  if(cfg.accent2) fxCfg.accent2 = cfg.accent2;
+  if(typeof cfg.count === 'number') fxCfg.count = cfg.count;
+  if(typeof cfg.speed === 'number') fxCfg.speed = cfg.speed;
+  if(typeof cfg.motion === 'boolean') fxCfg.motion = cfg.motion;
+  if(typeChanged) fxParts = [];
+  fxSync();
+  fxStart();
+}
+/* ===== Настройки визуала и аккаунты ===== */
+var USERS_KEY = 'fv_users_v1', SESSION_KEY = 'fv_session_v1', GUEST_KEY = 'fv_prefs_v1', CFG_KEY = 'fv_cfg_v1';
+function defaultPrefs(){
+  return { theme:'blood', custom:{}, particles:70, glow:1, speed:1, motion: !reduceMotion() };
+}
+function normalizePrefs(raw){
+  var d = defaultPrefs();
+  if(!raw || typeof raw !== 'object') return d;
+  var p = {
+    theme: THEMES[raw.theme] ? raw.theme : d.theme,
+    custom: {},
+    particles: clampNum(raw.particles, 0, 120, d.particles),
+    glow: clampNum(raw.glow, 0.2, 2, d.glow),
+    speed: clampNum(raw.speed, 0.25, 2.5, d.speed),
+    motion: typeof raw.motion === 'boolean' ? raw.motion : d.motion
+  };
+  if(raw.custom && typeof raw.custom === 'object'){
+    THEME_ORDER.forEach(function(name){
+      var c = raw.custom[name];
+      if(!c || typeof c !== 'object') return;
+      var out = {}, any = false;
+      COLOR_KEYS.forEach(function(k){ if(isHex(c[k])){ out[k] = String(c[k]).toLowerCase(); any = true; } });
+      if(any) p.custom[name] = out;
+    });
+  }
+  return p;
+}
+
+var users = store.get(USERS_KEY, {});
+if(!users || typeof users !== 'object' || Array.isArray(users)) users = {};
+var session = store.get(SESSION_KEY, null);
+if(session && !users[session]){ session = null; store.del(SESSION_KEY); }
+var prefs = session ? normalizePrefs(users[session].prefs) : normalizePrefs(store.get(GUEST_KEY, {}));
+var rootEl = document.documentElement;
+var authMode = 'login';
+var pendingDownload = false;
+
+function colorsOf(name){
+  var t = THEMES[name];
+  var c = { bg: t.bg, bg2: t.bg2, accent: t.accent, accent2: t.accent2, text: t.text };
+  var o = prefs.custom[name];
+  if(o){ COLOR_KEYS.forEach(function(k){ if(o[k]) c[k] = o[k]; }); }
+  return c;
+}
+
+function applyAll(){
+  var name = prefs.theme, t = THEMES[name], c = colorsOf(name);
+  rootEl.className = 'theme-' + name;
+  rootEl.style.setProperty('--bg', c.bg);
+  rootEl.style.setProperty('--bg2', c.bg2);
+  rootEl.style.setProperty('--accent', c.accent);
+  rootEl.style.setProperty('--accent2', c.accent2);
+  rootEl.style.setProperty('--text', c.text);
+  var bgR = hexToRgb(c.bg), bg2R = hexToRgb(c.bg2), acR = hexToRgb(c.accent), ac2R = hexToRgb(c.accent2);
+  rootEl.style.setProperty('--bg-rgb', bgR.r + ',' + bgR.g + ',' + bgR.b);
+  rootEl.style.setProperty('--bg2-rgb', bg2R.r + ',' + bg2R.g + ',' + bg2R.b);
+  rootEl.style.setProperty('--accent-rgb', acR.r + ',' + acR.g + ',' + acR.b);
+  rootEl.style.setProperty('--accent2-rgb', ac2R.r + ',' + ac2R.g + ',' + ac2R.b);
+  var dark = lum(c.bg) < 0.42;
+  rootEl.style.setProperty('--card', dark ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.66)');
+  rootEl.style.setProperty('--card-strong', dark ? 'rgba(16,12,16,.86)' : 'rgba(255,255,255,.93)');
+  rootEl.style.setProperty('--on-accent', lum(c.accent) > 0.5 ? '#140f08' : '#ffffff');
+  var acStr = acR.r + ',' + acR.g + ',' + acR.b;
+  rootEl.style.setProperty('--glow', 'rgba(' + acStr + ',' + (0.55 * prefs.glow).toFixed(2) + ')');
+  rootEl.style.setProperty('--glow-soft', 'rgba(' + acStr + ',' + (0.2 * prefs.glow).toFixed(2) + ')');
+  rootEl.style.setProperty('--glow-strength', String(prefs.glow));
+  fxSet({ type: t.particle, accent: c.accent, accent2: c.accent2, count: prefs.particles, speed: prefs.speed, motion: prefs.motion });
+  updateStudioUI();
+  var st = $('#showcaseTheme');
+  if(st) st.textContent = t.name;
+}
+
+function savePrefs(){
+  if(session && users[session]){
+    users[session].prefs = JSON.parse(JSON.stringify(prefs));
+    store.set(USERS_KEY, users);
+  } else {
+    store.set(GUEST_KEY, prefs);
+  }
+}
+
+/* ===== Студия визуала ===== */
+function renderTabs(){
+  var tabs = $('#themeTabs');
+  if(!tabs) return;
+  tabs.innerHTML = THEME_ORDER.map(function(k){
+    var t = THEMES[k], c = colorsOf(k);
+    return '<button class="theme-tab" type="button" role="tab" data-theme="' + k + '" aria-selected="' + (k === prefs.theme ? 'true' : 'false') + '" ' +
+      'style="--sw-a:' + c.accent + ';--sw-b:' + c.accent2 + ';--sw-bg:' + c.bg + '">' +
+      '<span class="swatch" aria-hidden="true"></span>' +
+      '<span class="tt-name">' + t.name + '</span>' +
+      '<span class="tt-sub">' + t.particleWord + '</span></button>';
+  }).join('');
+}
+
+function setRangeFill(el){
+  if(!el) return;
+  var min = Number(el.min || 0), max = Number(el.max || 100), v = Number(el.value);
+  var pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+  el.style.setProperty('--fill', Math.max(0, Math.min(100, pct)).toFixed(1) + '%');
+}
+
+function updateStudioUI(){
+  var c = colorsOf(prefs.theme), t = THEMES[prefs.theme];
+  var tn = $('#ctlThemeName');
+  if(tn) tn.textContent = t.name;
+  $$('input[type=color][data-color-key]').forEach(function(inp){
+    var key = inp.getAttribute('data-color-key'), v = c[key];
+    if(inp.value.toLowerCase() !== v) inp.value = v;
+    var code = inp.parentNode.querySelector('.cf-hex');
+    if(code) code.textContent = v.toUpperCase();
+  });
+  var rp = $('#rgParticles'), og = $('#rgGlow'), osl = $('#rgSpeed'), mt = $('#motionToggle');
+  if(rp){ if(Number(rp.value) !== prefs.particles) rp.value = prefs.particles; setRangeFill(rp); var op = $('#outParticles'); if(op) op.textContent = prefs.particles + ' · ' + t.particleWord; }
+  if(og){ if(Number(og.value) !== prefs.glow) og.value = prefs.glow; setRangeFill(og); var ogl = $('#outGlow'); if(ogl) ogl.textContent = Number(prefs.glow).toFixed(2); }
+  if(osl){ if(Number(osl.value) !== prefs.speed) osl.value = prefs.speed; setRangeFill(osl); var osp = $('#outSpeed'); if(osp) osp.textContent = Number(prefs.speed).toFixed(2); }
+  if(mt) mt.checked = !!prefs.motion;
+  $$('.theme-tab').forEach(function(b){
+    var k = b.getAttribute('data-theme'), cc = colorsOf(k);
+    b.setAttribute('aria-selected', k === prefs.theme ? 'true' : 'false');
+    b.style.setProperty('--sw-a', cc.accent);
+    b.style.setProperty('--sw-b', cc.accent2);
+    b.style.setProperty('--sw-bg', cc.bg);
+  });
+}
+
+function setTheme(name){
+  if(!THEMES[name]) return;
+  if(name !== prefs.theme){
+    prefs.theme = name;
+    applyAll(); savePrefs();
+    toast('Тема «' + THEMES[name].name + '» включена.');
+  } else {
+    updateStudioUI();
+  }
+}
+
+function setCustomColor(key, value){
+  if(!isHex(value) || COLOR_KEYS.indexOf(key) === -1) return;
+  if(!prefs.custom[prefs.theme]) prefs.custom[prefs.theme] = {};
+  prefs.custom[prefs.theme][key] = value.toLowerCase();
+  applyAll(); savePrefs();
+}
+
+function randomizePalette(){
+  var cur = colorsOf(prefs.theme), dark = lum(cur.bg) < 0.42;
+  var h = Math.floor(Math.random() * 360);
+  prefs.custom[prefs.theme] = {
+    accent:  hslToHex(h, 78, dark ? 56 : 46),
+    accent2: hslToHex(h + 36, 70, dark ? 32 : 76),
+    bg:      dark ? hslToHex(h + 12, 40, 7) : hslToHex(h, 70, 97),
+    text:    dark ? hslToHex(h, 28, 95) : hslToHex(h, 46, 12)
+  };
+  applyAll(); savePrefs();
+  toast('Новая палитра для темы «' + THEMES[prefs.theme].name + '» применена.');
+}
+
+function resetThemeColors(){
+  if(prefs.custom[prefs.theme]){
+    delete prefs.custom[prefs.theme];
+    applyAll(); savePrefs();
+  }
+  toast('Тема «' + THEMES[prefs.theme].name + '» возвращена к исходным цветам.');
+}
+
+/* ===== Аккаунты ===== */
+function makeSalt(){
+  try{
+    var a = new Uint8Array(12); window.crypto.getRandomValues(a);
+    var s = '';
+    for(var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    return s;
+  }catch(e){ return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+}
+function mixStr(str){
+  var h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length, i, c;
+  for(i = 0; i < str.length; i++){
+    c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h1 >>> 0).toString(16) + '-' + (h2 >>> 0).toString(16);
+}
+function hashPass(pw, salt){
+  var s = salt + '|' + pw, out = '', r;
+  for(r = 0; r < 5; r++){ s = mixStr(s + ':' + r + '|' + salt); out += s; }
+  return out.slice(0, 40);
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(ch){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch];
+  });
+}
+
+function registerUser(nick, email, password){
+  var key = nick.toLowerCase();
+  if(users[key]) return { error: 'Этот ник уже занят. Попробуй другой или войди в аккаунт.' };
+  var em = email.toLowerCase(), keys = Object.keys(users), i;
+  for(i = 0; i < keys.length; i++){
+    if(users[keys[i]].email === em) return { error: 'Эта почта уже привязана к другому аккаунту. Войди в него.' };
+  }
+  var salt = makeSalt();
+  users[key] = {
+    nick: nick, email: em, salt: salt, hash: hashPass(password, salt), created: Date.now(),
+    prefs: JSON.parse(JSON.stringify(prefs))
+  };
+  store.set(USERS_KEY, users);
+  session = key; store.set(SESSION_KEY, key);
+  return { ok: true, nick: nick };
+}
+
+function loginUser(id, password){
+  var q = id.toLowerCase(), key = null, keys = Object.keys(users), i;
+  if(users[q]) key = q;
+  else {
+    for(i = 0; i < keys.length; i++){
+      if(users[keys[i]].email === q){ key = keys[i]; break; }
+    }
+  }
+  if(!key) return { error: 'Аккаунт с таким ником или почтой не найден.' };
+  if(hashPass(password, users[key].salt) !== users[key].hash) return { error: 'Неверный пароль. Проверь раскладку и попробуй ещё раз.' };
+  session = key; store.set(SESSION_KEY, key);
+  prefs = normalizePrefs(users[key].prefs);
+  return { ok: true, nick: users[key].nick };
+}
+
+function logoutUser(){
+  store.set(GUEST_KEY, prefs);
+  session = null; store.del(SESSION_KEY);
+  renderAuthArea(); applyAll();
+  toast('Ты вышел из аккаунта. Настройки визуала остались с тобой.');
+}
+
+function resetAllPrefs(){
+  prefs = defaultPrefs();
+  savePrefs(); applyAll();
+  closeUserMenu();
+  toast('Настройки визуала сброшены к теме «Кровь».');
+}
+
+function renderAuthArea(){
+  var area = $('#authArea');
+  if(!area) return;
+  var u = (session && users[session]) ? users[session] : null;
+  if(!u){
+    area.innerHTML =
+      '<button class="btn btn-ghost btn-sm" type="button" data-auth="login">Войти</button>' +
+      '<button class="btn btn-primary btn-sm" type="button" data-auth="register">' +
+        '<span class="lg-only">Создать аккаунт</span><span class="sm-only">Регистрация</span></button>';
+    updateDownloadState();
+    return;
+  }
+  var initial = (u.nick.charAt(0) || 'F').toUpperCase();
+  area.innerHTML =
+    '<div class="user-menu" id="userMenu">' +
+      '<button class="user-btn" type="button" id="userBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userMenuPanel" aria-label="Меню профиля">' +
+        '<span class="avatar" aria-hidden="true">' + esc(initial) + '</span>' +
+        '<span class="user-nick" id="userNick">' + esc(u.nick) + '</span>' +
+        '<svg class="caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>' +
+      '</button>' +
+      '<div class="menu" id="userMenuPanel" role="menu" aria-label="Профиль">' +
+        '<div class="menu-head"><strong>' + esc(u.nick) + '</strong><span>' + esc(u.email) + '</span></div>' +
+        '<button class="menu-item" type="button" role="menuitem" id="menuStudio">Открыть студию визуала</button>' +
+        '<button class="menu-item" type="button" role="menuitem" id="menuReset">Сбросить настройки визуала</button>' +
+        '<button class="menu-item danger" type="button" role="menuitem" id="menuLogout">Выйти из аккаунта</button>' +
+      '</div>' +
+    '</div>';
+  updateDownloadState();
+}
+
+/* Кнопки «Скачать» доступны только с аккаунтом: подписи меняются от статуса входа */
+function updateDownloadState(){
+  var loggedIn = !!(session && users[session]);
+  $$('[data-dl]').forEach(function(a){
+    var small = a.querySelector('.dl-text small');
+    if(small) small.textContent = loggedIn ? 'один клик — и визуал твой' : 'сначала войди в аккаунт';
+    a.setAttribute('aria-label', loggedIn ? 'Скачать Freak Visual' : 'Скачать Freak Visual — понадобится вход в аккаунт');
+  });
+  var note = $('#dlNote');
+  if(note) note.textContent = loggedIn ? 'Ссылка откроется в новой вкладке — нажми и забирай.' : 'Кнопка доступна после входа или регистрации.';
+}
+
+/* Открыть ссылку на скачивание после успешного входа из окна «Скачать» */
+function continueDownload(){
+  var u = getDownloadUrl();
+  if(!u){ openLinkModal(); return; }
+  var a = document.createElement('a');
+  a.href = u;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  try{ a.click(); }catch(e){}
+  window.setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 500);
+}
+
+function toggleUserMenu(open){
+  var m = $('#userMenu'), b = $('#userBtn');
+  if(!m || !b) return;
+  m.classList.toggle('open', !!open);
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function closeUserMenu(){ toggleUserMenu(false); }
+
+function clearAuthError(){
+  var el = $('#authError');
+  if(!el) return;
+  el.hidden = true; el.textContent = '';
+  $$('#authForm input').forEach(function(i){ i.removeAttribute('aria-invalid'); });
+}
+function showAuthError(msg, input){
+  var el = $('#authError');
+  if(!el) return;
+  el.textContent = msg; el.hidden = !msg;
+  $$('#authForm input').forEach(function(i){ i.removeAttribute('aria-invalid'); });
+  if(input){ input.setAttribute('aria-invalid', 'true'); try{ input.focus(); }catch(e){} }
+}
+
+function setAuthMode(mode){
+  authMode = mode === 'register' ? 'register' : 'login';
+  var isReg = authMode === 'register';
+  $$('[data-auth-tab]').forEach(function(b){
+    b.setAttribute('aria-selected', b.getAttribute('data-auth-tab') === authMode ? 'true' : 'false');
+  });
+  $$('#authForm .field[data-for]').forEach(function(f){
+    f.hidden = (f.getAttribute('data-for') === 'register') ? !isReg : isReg;
+  });
+  var heading = $('#authHeading'), sub = $('#authSub'), submit = $('#authSubmit'), pass = $('#authPass');
+  if(heading) heading.textContent = isReg ? 'Создай аккаунт' : (pendingDownload ? 'Вход в аккаунт' : 'С возвращением');
+  if(sub){
+    if(pendingDownload){
+      sub.textContent = isReg
+        ? 'Создай аккаунт — и скачивание сразу откроется.'
+        : 'Чтобы скачать Freak Visual, войди в аккаунт. Нет аккаунта? Переключись на «Регистрация».';
+    } else {
+      sub.textContent = isReg
+        ? 'Ник, почта и пароль — и твоя тема с цветами будет храниться за профилем.'
+        : 'Войди, чтобы вернуть свою тему, цвета и эффекты.';
+    }
+  }
+  if(submit) submit.textContent = isReg ? 'Создать аккаунт' : 'Войти';
+  if(pass){
+    pass.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+    pass.setAttribute('placeholder', isReg ? 'минимум 6 символов' : 'твой пароль');
+  }
+  var p2 = $('#regPass2');
+  if(pass) pass.value = '';
+  if(p2) p2.value = '';
+  clearAuthError();
+}
+
+function openAuth(mode, fromDownload){
+  var modal = $('#authModal');
+  if(!modal) return;
+  pendingDownload = !!fromDownload;
+  setAuthMode(mode || 'login');
+  modal.hidden = false;
+  document.body.classList.add('no-scroll');
+  window.setTimeout(function(){
+    var first = authMode === 'register' ? $('#regNick') : $('#loginId');
+    if(first) first.focus();
+  }, 40);
+}
+function closeAuth(){
+  var modal = $('#authModal');
+  if(!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove('no-scroll');
+  var f = $('#authForm');
+  if(f) f.reset();
+  pendingDownload = false;
+  setAuthMode('login');
+}
+
+/* ===== Ссылка для кнопки «Скачать» ===== */
+function getDownloadUrl(){
+  var saved = store.get(CFG_KEY, null);
+  var u = (saved && typeof saved.downloadUrl === 'string' && saved.downloadUrl) || FREAK_CONFIG.downloadUrl || '';
+  return String(u).trim();
+}
+function applyDownloadLinks(){
+  var u = getDownloadUrl();
+  $$('[data-dl]').forEach(function(a){
+    a.classList.toggle('is-ready', !!u);
+    if(u){
+      a.setAttribute('href', u);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener noreferrer');
+    } else {
+      a.setAttribute('href', '#');
+      a.removeAttribute('target');
+      a.setAttribute('rel', 'noopener');
+    }
+  });
+}
+function openLinkModal(){
+  var modal = $('#linkModal');
+  if(!modal) return;
+  var err = $('#linkError');
+  if(err){ err.hidden = true; err.textContent = ''; }
+  var inp = $('#linkInput');
+  if(inp){
+    inp.removeAttribute('aria-invalid');
+    inp.value = getDownloadUrl();
+  }
+  modal.hidden = false;
+  document.body.classList.add('no-scroll');
+  window.setTimeout(function(){
+    if(inp){ inp.focus(); try{ inp.select(); }catch(e){} }
+  }, 40);
+}
+function closeLinkModal(){
+  var modal = $('#linkModal');
+  if(!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove('no-scroll');
+}
+
+/* ===== Тосты ===== */
+function toast(msg){
+  var wrap = $('#toastWrap');
+  if(!wrap) return;
+  var el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  while(wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+  window.requestAnimationFrame(function(){ el.classList.add('show'); });
+  window.setTimeout(function(){
+    el.classList.remove('show');
+    window.setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 320);
+  }, 3600);
+}
+/* ===== Привязка событий ===== */
+function bindStudio(){
+  var tabs = $('#themeTabs');
+  if(tabs){
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.theme-tab') : null;
+      if(b) setTheme(b.getAttribute('data-theme'));
+    });
+  }
+  $$('input[type=color][data-color-key]').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      setCustomColor(inp.getAttribute('data-color-key'), inp.value);
+    });
+  });
+  var rp = $('#rgParticles'), og = $('#rgGlow'), osl = $('#rgSpeed'), mt = $('#motionToggle');
+  if(rp) rp.addEventListener('input', function(){
+    prefs.particles = clampNum(rp.value, 0, 120, 70);
+    applyAll(); savePrefs();
+  });
+  if(og) og.addEventListener('input', function(){
+    prefs.glow = clampNum(og.value, 0.2, 2, 1);
+    applyAll(); savePrefs();
+  });
+  if(osl) osl.addEventListener('input', function(){
+    prefs.speed = clampNum(osl.value, 0.25, 2.5, 1);
+    applyAll(); savePrefs();
+  });
+  if(mt) mt.addEventListener('change', function(){
+    prefs.motion = !!mt.checked;
+    applyAll(); savePrefs();
+    toast(prefs.motion ? 'Живой фон включён.' : 'Живой фон выключен — фон остаётся статичным.');
+  });
+  var rnd = $('#randomize'), rst = $('#resetTheme');
+  if(rnd) rnd.addEventListener('click', randomizePalette);
+  if(rst) rst.addEventListener('click', resetThemeColors);
+}
+
+function bindAuth(){
+  var modal = $('#authModal');
+  var tabs = $('.auth-tabs');
+  var form = $('#authForm');
+
+  if(tabs){
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-auth-tab]') : null;
+      if(b) setAuthMode(b.getAttribute('data-auth-tab'));
+    });
+  }
+  if(modal){
+    modal.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('[data-close-auth]')) closeAuth();
+    });
+  }
+  if(form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      if(authMode === 'register'){
+        var nickEl = $('#regNick'), emailEl = $('#regEmail'), p1El = $('#authPass'), p2El = $('#regPass2');
+        var nick = nickEl.value.trim(), email = emailEl.value.trim(), p1 = p1El.value, p2 = p2El.value;
+        if(!/^[A-Za-zА-Яа-яЁё0-9_]{3,20}$/.test(nick)){ showAuthError('Ник: 3–20 символов, буквы, цифры или «_».', nickEl); return; }
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ showAuthError('Укажи почту в формате name@mail.ru.', emailEl); return; }
+        if(p1.length < 6){ showAuthError('Пароль слишком короткий: нужно минимум 6 символов.', p1El); return; }
+        if(p1 !== p2){ showAuthError('Пароли не совпадают. Введи одинаковый пароль дважды.', p2El); return; }
+        var res = registerUser(nick, email, p1);
+        if(res.error){ showAuthError(res.error, res.error.indexOf('ник') !== -1 ? nickEl : emailEl); return; }
+        var wasPendingReg = pendingDownload;
+        closeAuth(); renderAuthArea(); applyAll();
+        if(wasPendingReg){
+          toast('Аккаунт создан. Добро пожаловать, ' + res.nick + '! Открываю ссылку на скачивание…');
+          continueDownload();
+        } else {
+          toast('Аккаунт создан. Добро пожаловать, ' + res.nick + '!');
+        }
+      } else {
+        var idEl = $('#loginId'), pwEl = $('#authPass');
+        var id = idEl.value.trim(), pw = pwEl.value;
+        if(!id){ showAuthError('Введи ник или почту.', idEl); return; }
+        if(!pw){ showAuthError('Введи пароль.', pwEl); return; }
+        var r = loginUser(id, pw);
+        if(r.error){ showAuthError(r.error, r.error.indexOf('парол') !== -1 ? pwEl : idEl); return; }
+        var wasPendingLogin = pendingDownload;
+        closeAuth(); renderAuthArea(); applyAll();
+        if(wasPendingLogin){
+          toast('С возвращением, ' + r.nick + '! Открываю ссылку на скачивание…');
+          continueDownload();
+        } else {
+          toast('С возвращением, ' + r.nick + '!');
+        }
+      }
+    });
+    form.addEventListener('input', function(e){
+      if(e.target && e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true') clearAuthError();
+    });
+  }
+
+  var area = $('#authArea');
+  if(area){
+    area.addEventListener('click', function(e){
+      var authBtn = e.target.closest ? e.target.closest('[data-auth]') : null;
+      if(authBtn){ openAuth(authBtn.getAttribute('data-auth')); return; }
+      if(e.target.closest('#userBtn')){
+        var m = $('#userMenu');
+        toggleUserMenu(m ? !m.classList.contains('open') : false);
+        return;
+      }
+      if(e.target.closest('#menuStudio')){
+        closeUserMenu();
+        var st = $('#studio');
+        if(st){
+          try{ st.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }
+          catch(err){ st.scrollIntoView(); }
+        }
+        return;
+      }
+      if(e.target.closest('#menuReset')){ resetAllPrefs(); return; }
+      if(e.target.closest('#menuLogout')){ closeUserMenu(); logoutUser(); return; }
+    });
+  }
+  document.addEventListener('click', function(e){
+    var m = $('#userMenu');
+    if(m && m.classList.contains('open') && !(e.target.closest && e.target.closest('#userMenu'))) closeUserMenu();
+  });
+}
+
+function bindDownload(){
+  var linkModal = $('#linkModal');
+  if(linkModal){
+    linkModal.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('[data-close-link]')) closeLinkModal();
+    });
+  }
+  var openBtn = $('#openLinkSettings');
+  if(openBtn) openBtn.addEventListener('click', openLinkModal);
+
+  var linkForm = $('#linkForm');
+  if(linkForm){
+    linkForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      var inp = $('#linkInput'), err = $('#linkError');
+      var u = inp.value.trim();
+      if(!/^https?:\/\/[^\s]+$/i.test(u)){
+        err.textContent = 'Ссылка должна начинаться с http:// или https:// — например, https://disk.yandex.ru/...';
+        err.hidden = false;
+        inp.setAttribute('aria-invalid', 'true');
+        inp.focus();
+        return;
+      }
+      store.set(CFG_KEY, { downloadUrl: u });
+      applyDownloadLinks();
+      closeLinkModal();
+      toast('Ссылка сохранена — кнопка «Скачать» теперь ведёт на неё.');
+    });
+  }
+  var clearBtn = $('#linkClear');
+  if(clearBtn){
+    clearBtn.addEventListener('click', function(){
+      store.del(CFG_KEY);
+      applyDownloadLinks();
+      closeLinkModal();
+      toast(FREAK_CONFIG.downloadUrl ? 'Ссылка из настроек убрана, осталась ссылка из кода сайта.' : 'Ссылка убрана. Кнопка снова попросит её указать.');
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('[data-dl]') : null;
+    if(!a) return;
+    if(!(session && users[session])){
+      /* Гость не скачивает: отправляем в окно входа/регистрации */
+      e.preventDefault();
+      openAuth('login', true);
+      return;
+    }
+    if(!getDownloadUrl()){
+      e.preventDefault();
+      openLinkModal();
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(linkModal && !linkModal.hidden) closeLinkModal();
+    var am = $('#authModal');
+    if(am && !am.hidden) closeAuth();
+    closeUserMenu();
+  });
+}
+
+function bindPointer(){
+  var last = 0;
+  window.addEventListener('pointermove', function(e){
+    var now = Date.now();
+    if(now - last < 32) return;
+    last = now;
+    rootEl.style.setProperty('--mx', e.clientX + 'px');
+    rootEl.style.setProperty('--my', e.clientY + 'px');
+  }, { passive: true });
+
+  var sc = $('#showcase'), art = sc ? sc.parentNode : null;
+  if(sc && art && !reduceMotion()){
+    art.addEventListener('pointermove', function(e){
+      var r = art.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      sc.style.transform = 'rotateY(' + (px * 14).toFixed(2) + 'deg) rotateX(' + (-py * 12).toFixed(2) + 'deg)';
+    });
+    art.addEventListener('pointerleave', function(){ sc.style.transform = ''; });
+  }
+}
+
+function bindFxLifecycle(){
+  window.addEventListener('resize', function(){
+    fxResize(); fxSync(); fxStart();
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){
+      if(fxRaf){ window.cancelAnimationFrame(fxRaf); fxRaf = 0; }
+    } else if(fxCfg.motion){
+      fxStart();
+    }
+  });
+}
+
+/* ===== Запуск ===== */
+function initSite(){
+  fxCanvas = $('#fx');
+  if(fxCanvas && fxCanvas.getContext){
+    try{ fxCtx = fxCanvas.getContext('2d'); }catch(e){ fxCtx = null; }
+  }
+  fxResize();
+  bindFxLifecycle();
+  renderTabs();
+  renderAuthArea();
+  bindStudio();
+  bindAuth();
+  bindDownload();
+  bindPointer();
+  applyAll();
+  applyDownloadLinks();
+}
+initSite();
+</script>
+</body>
+</html>
